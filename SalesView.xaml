@@ -1,0 +1,134 @@
+﻿<UserControl x:Class="OrderManagementWPF.Views.SalesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:OrderManagementWPF.Views"
+             xmlns:vm="clr-namespace:OrderManagementWPF.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+
+    <UserControl.DataContext>
+        <vm:SalesViewModel />
+    </UserControl.DataContext>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Фильтры -->
+        <Border Grid.Row="0" Background="#f8f9fa" Padding="10" CornerRadius="5">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Период:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <DatePicker SelectedDate="{Binding StartDate}" Width="120"/>
+                    <TextBlock Text=" - " VerticalAlignment="Center" Margin="5,0,5,0"/>
+                    <DatePicker SelectedDate="{Binding EndDate}" Width="120"/>
+
+                    <ComboBox ItemsSource="{Binding TradingPoints}" DisplayMemberPath="Name" 
+                             SelectedValuePath="Id" SelectedValue="{Binding SelectedTradingPointId}" 
+                             Width="200" Margin="20,0,0,0" 
+                             PlaceholderText="Все торговые точки"/>
+
+                    <ComboBox ItemsSource="{Binding Products}" DisplayMemberPath="Name" 
+                             SelectedValuePath="Id" SelectedValue="{Binding SelectedProductId}" 
+                             Width="200" Margin="10,0,0,0" 
+                             PlaceholderText="Все товары"/>
+
+                    <CheckBox Content="Включая возвраты" IsChecked="{Binding IncludeReturns}" 
+                             Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <TextBlock Text="Итого продаж:" FontWeight="Bold" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding TotalSalesAmount, StringFormat=C}" 
+                              Foreground="#27ae60" FontWeight="Bold" Margin="0,0,20,0"/>
+
+                    <TextBlock Text="Количество транзакций:" FontWeight="Bold" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding TotalSalesCount}" 
+                              Foreground="#2980b9" FontWeight="Bold"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Панель инструментов -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,10">
+            <Button Content="🔄 Обновить" Command="{Binding RefreshSalesCommand}" 
+                   Padding="10 5"/>
+            <Button Content="📋 Экспорт" Padding="10 5" Margin="5,0,0,0"/>
+            <Button Content="🖨️ Печать" Padding="10 5" Margin="5,0,0,0"/>
+        </StackPanel>
+
+        <!-- Список продаж -->
+        <DataGrid Grid.Row="2" ItemsSource="{Binding FilteredSales}" 
+                 SelectedItem="{Binding SelectedSale}" 
+                 AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Дата" Binding="{Binding Date, StringFormat=dd.MM.yy HH:mm}"/>
+                <DataGridTextColumn Header="Точка" Binding="{Binding TradingPoint.Name}"/>
+                <DataGridTextColumn Header="Товар" Binding="{Binding Product.Name}"/>
+                <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}"/>
+                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat=C}"/>
+                <DataGridTextColumn Header="Сумма" Binding="{Binding TotalAmount, StringFormat=C}"/>
+                <DataGridTextColumn Header="Продавец" Binding="{Binding Employee.FullName}"/>
+                <DataGridTextColumn Header="Покупатель" Binding="{Binding Customer.FullName}"/>
+                <DataGridCheckBoxColumn Header="Возврат" Binding="{Binding IsReturn}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Форма добавления продажи -->
+        <GroupBox Grid.Row="3" Header="Новая продажа" Margin="0,10,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="5">
+                    <TextBlock Text="Торговая точка"/>
+                    <ComboBox ItemsSource="{Binding TradingPoints}" DisplayMemberPath="Name" 
+                             SelectedValuePath="Id" SelectedValue="{Binding NewSale.TradingPointId}"/>
+
+                    <TextBlock Text="Товар" Margin="0,10,0,0"/>
+                    <ComboBox ItemsSource="{Binding Products}" DisplayMemberPath="Name" 
+                             SelectedValuePath="Id" SelectedValue="{Binding NewSale.ProductId}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="5">
+                    <TextBlock Text="Количество"/>
+                    <TextBox Text="{Binding NewSale.Quantity, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Цена" Margin="0,10,0,0"/>
+                    <TextBox Text="{Binding NewSale.Price, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Margin="5">
+                    <TextBlock Text="Продавец"/>
+                    <ComboBox ItemsSource="{Binding Employees}" DisplayMemberPath="FullName" 
+                             SelectedValuePath="Id" SelectedValue="{Binding NewSale.EmployeeId}"/>
+
+                    <TextBlock Text="Покупатель" Margin="0,10,0,0"/>
+                    <ComboBox ItemsSource="{Binding Customers}" DisplayMemberPath="FullName" 
+                             SelectedValuePath="Id" SelectedValue="{Binding NewSale.CustomerId}" 
+                             IsEnabled="{Binding NewSale.TradingPointId, 
+                                Converter={StaticResource IsDepartmentStoreOrShopConverter}}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Margin="5" VerticalAlignment="Bottom">
+                    <Button Content="➕ Добавить продажу" Command="{Binding AddSaleCommand}" 
+                           Background="#2ecc71" Foreground="White" Padding="20 10" 
+                           Width="150"/>
+                    <Button Content="↩️ Возврат" Command="{Binding ProcessReturnCommand}" 
+                           Background="#e74c3c" Foreground="White" Padding="20 10" 
+                           Margin="0,10,0,0" Width="150"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+    </Grid>
+</UserControl>
